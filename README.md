@@ -1,15 +1,51 @@
 # ResonAnza: architecture
 
-ResonAnza ([resonanza.com.br](https://resonanza.com.br)) reads Brazil's public well records, from oil and gas wells and from water wells, and turns them into data you can trust about subsurface temperature and groundwater. This repository documents the well-record pipeline, starting with temperature. The product code is private; I'm happy to walk through it in an interview.
+ResonAnza ([resonanza.com.br](https://resonanza.com.br)) is an AI geoscience platform that turns decades of public oil-exploration records into groundwater maps near Brazil's onshore oil fields. **Orquestra** is the machine that reads the records. This repository documents the architecture: the well-record pipeline, the bottom-hole temperature correction, and the rules that keep every number honest. The product code is private; I'm happy to walk through it in an interview.
 
-Built by [Vinícius Freire](https://www.linkedin.com/in/viniciuspaesfreire/) · [portfolio](https://prinny2.github.io) · study stage, no paying customers.
+Built by [Vinícius Freire](https://www.linkedin.com/in/viniciuspaesfreire/) · [portfolio](https://prinny2.github.io) · study stage, no paying customers yet.
 
-## Two fronts
+## Where it stands (08/12/2026)
 
-- **ResonAnza Intelligence**: hydrogeological intelligence (water-risk mapping, screening and aquifer monitoring) built only from measured public data. Open to pilots.
-- **ResonAnza Deep**: reading water properties at depth from petroleum well logs. Research in validation; not offered as a product until it passes blind validation and independent review.
+### Data read so far
 
-Both follow the rule below: every number is labeled measured or modeled, and a modeled number is never presented as a measurement.
+| Source | Count |
+|---|---:|
+| Documents from the oil regulator's (ANP) public well folders, read by OCR | 52,564 (from 17,695 wells) |
+| Well-log files (LAS, DLIS, LIS) | 20,521 |
+| Water wells from the national groundwater registry (SIAGAS) | 156,075 |
+| … of which with salinity (electrical conductivity and dissolved solids) | 138,990 |
+| Onshore sedimentary basins covered | 24 |
+
+### Results
+
+**1. The Açu aquifer, Potiguar basin.** Top, base and thickness of the Açu Formation on a 1-km grid, built from formation tops that the pipeline found in the scanned reports of **451 oil wells** (each top keeps its file, page and the text it came from). The method is kriging of the wells, with gradient boosting on the residual.
+
+- **Blind test** with 15-km spatial blocks (5 folds): **24 m median error** on the top of the aquifer, 42 m mean absolute error. That holds near the oil fields, where the wells are; far from them the error is larger.
+- **Against published studies** the model does worse than in the blind test: thickness comes out about **84 m thinner** than 9 published electrical soundings, and the base about **84 m too deep** compared with 7 published wells that reach the basement. Both numbers are reported, not tuned away.
+- **Calibrated uncertainty:** the raw 90% intervals were too wide near wells and too narrow at the base. After calibrating by distance to the nearest well, they cover about **89%** in nested cross-validation.
+- **Best next measurement:** the map ranks where one new well would cut the total uncertainty most (expected information gain), separately for the whole basin and for the oil fields.
+
+<img src="docs/mapa-acu-2026-12-08.png" alt="Açu aquifer, Potiguar basin: depth to top, thickness and 90% uncertainty of the top on a 1-km grid, with the 451 wells that have a formation top" width="100%">
+
+*Açu aquifer on a 1-km grid, 08/12/2026: depth to top, thickness, and uncertainty of the top. Black dots are the 451 wells with a formation top (labels in Portuguese).*
+
+**2. A documentation gap in well records.** About **7,600** oil wells in the Potiguar basin go deeper than the predicted top of the Açu. In the text read so far, casing set below the base of the aquifer is documented for **63** of them. That is a gap in what the public records say, not evidence of contamination: a casing that is missing from the OCR text may still exist.
+
+**3. Geothermal gradients.** 4,798 bottom-hole temperature readings from **4,236 wells** in the onshore basins, with Horner correction where the record supports it. With the surface temperature pinned to the local climate normal, the main basins come out at about **26–29 °C/km**. That replaces an older verdict built on 5–12 wells per basin (see [Measured vs. modeled](#measured-vs-modeled)).
+
+**4. In progress: a hydrochemical base.** Water analyses from formation tests (ions, interval, test type), read from the well folders of about **1,700 wells** and audited (ionic balance, contamination by drilling fluid). It is built as an asset of its own, useful whether or not the log-based method below ever works.
+
+**5. A negative result.** ResonAnza Deep tries to read water salinity at depth from petroleum well logs. So far, **salinity from logs does not yet beat depth alone**. It stays research and is not offered as a product.
+
+### The machine (Orquestra)
+
+- Runs unattended on a Mac: it downloads the public archive, reads it, reruns the blind tests and rebuilds the map on a schedule, with health checks for every stage.
+- **OCR on the Mac** with Apple Vision, cached per document so nothing is read twice.
+- **A local LLM** (qwen3:8b through Ollama) for text with no structure, behind code guards: its output is checked against the source, and an answer that fails the guards is dropped. Where a regex or a parser can do the job, no model is used.
+- **Blind tests** before any claim, with spatial blocks so nearby wells can't leak into the score.
+- **Uncertainty labels** on every number: measured, estimated or inferred. An inferred number is never shown as a measurement.
+- **A deploy that updates itself:** after a merge, the Mac tests the new commit, pulls it and restarts only what changed.
+- **An encrypted daily backup** off the machine, and **a phone panel** to watch it run.
 
 ---
 
@@ -85,19 +121,22 @@ Every one of these was confirmed on real wells and is now either a parser rule o
 
 Every number carries its origin. A temperature read in a well is **measured**. A temperature estimated as `T_surface + G_literature × depth` is **modeled**, and recomputing a gradient from it just returns the literature value. That's circular, so modeled numbers are used for depth screening only, never as thermal evidence.
 
-That rule changed the conclusions. In the Recôncavo basin, five wells with logged BHT gave a measured gradient of **24.7 °C/km** (95% CI 21–28). The literature figure was about 38. The measured onshore gradients ruled out power generation (ORC) and moved the focus to direct-use heat, and later to groundwater.
+That rule changed the conclusions. In the Recôncavo basin, five wells with logged BHT first gave a measured gradient of **24.7 °C/km** (95% CI 21–28), against a literature figure of about 38. The measured onshore gradients moved the focus away from heat and toward groundwater.
+
+On 08/12/2026 the gradients were redone with the full archive: **4,236 wells** instead of 5–12 per basin, bootstrapped by well, with the surface temperature pinned to the nearest climate normal. Recôncavo now comes out at 25.8 °C/km (389 wells) and the main basins at about 26–29 °C/km. A free fit of the surface temperature gives 30–60 °C, well above the air, which shows the cold bias of uncorrected log temperatures at depth. Two more findings: the real Horner correction, where a record allows one, is small (about 1 °C/km at 1–2 km), and the old additive fallback over-corrects, so it is no longer used for any gradient.
 
 ## Interfaces
 
 - **CLI** (Typer): `init`, `extract`, `process`, `pipeline`, `calibrate`, `screen`, `report`, `export`, `status --json`.
 - **API** (FastAPI): JWT auth with roles (admin, geologist) and per-IP rate limiting. Endpoints for hotspots, stats, an interactive map, PDF extraction, pipeline runs, GeoJSON/KML export, and a geologist sign-off on each well.
 - **Dashboard**: React 19.
-- **Field form**: a phone form for community water agents, with per-agent access codes and send limits.
 
 ## Stack and operations
 
-Python 3.12, FastAPI, SQLAlchemy, Pydantic, Typer, lasio, pypdf, Anthropic API · SQLite locally, Postgres on Google Cloud Run · React 19 · field form on AWS Lightsail with Docker Compose and Caddy · GitHub Actions running ruff, pytest and coverage · **637 pytest tests**.
+Product: Python 3.12, FastAPI, SQLAlchemy, Pydantic, Typer, lasio, pypdf, Anthropic API · SQLite locally, Postgres on Google Cloud Run · React 19 · GitHub Actions running ruff, pytest and coverage · **637 pytest tests**.
+
+Machine (Orquestra): Python, NumPy, scikit-learn (Gaussian processes, gradient boosting), Apple Vision OCR, Ollama with qwen3:8b, launchd services, a SwiftUI app and a phone panel.
 
 ---
 
-**Em português:** a ResonAnza lê os registros públicos de poços (os 31.244 poços de petróleo da ANP e os poços d'água do SIAGAS) e transforma relatórios escaneados, fichas AGP e perfis LAS em dados confiáveis de temperatura e de água subterrânea. Duas frentes: a **Intelligence** (risco hídrico e monitoramento com dados medidos, aberta a pilotos) e a **Deep** (a água em profundidade lida nos perfis de petróleo, em validação, não oferecida como produto). Cada número indica se foi medido ou modelado. O código é privado; este repositório explica a arquitetura.
+**Em português:** a ResonAnza é uma plataforma de IA em geociência que transforma décadas de registros públicos da exploração de petróleo em mapas de água subterrânea perto dos campos de petróleo em terra; o Orquestra é a máquina que lê esses registros. Até 08/12/2026: 52.564 documentos das pastas de poço da ANP lidos por OCR (17.695 poços), 20.521 arquivos de perfil e 156.075 poços do SIAGAS (138.990 com salinidade), em 24 bacias terrestres. Primeiro resultado: o mapa do aquífero Açu na Bacia Potiguar, a partir dos topos de 451 poços, com erro mediano de 24 m no topo em teste cego e intervalos calibrados. A Deep (salinidade lida nos perfis de petróleo) ainda não vence a profundidade sozinha e segue como pesquisa. Cada número indica se foi medido, estimado ou inferido. Fase de estudo, sem cliente pagante. O código é privado; este repositório explica a arquitetura.
