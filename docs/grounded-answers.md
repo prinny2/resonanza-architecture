@@ -32,7 +32,7 @@ Code assembles the pack for the requested object. The model is never asked what 
 | M, missing | What would be needed to confirm the result |
 | S, sensitivity | The rule recomputed with the input at ±10% and ±25%, and the value at which the verdict flips |
 
-Raw OCR text can enter the pack as context, marked as raw. It is data, never instructions, and no number taken from it may appear in the answer.
+Raw OCR text can enter the pack as context, marked as raw. It is data, never instructions, and no number taken from it may appear in the answer. This reduces the risk of prompt injection through documents; it does not eliminate it.
 
 ## The verifier
 
@@ -67,6 +67,8 @@ The unit tests use a fake model. They cover invented numbers, unknown citations,
 
 ## Limits
 
+- The verifier checks numbers, citations and abstention. It catches invented facts but does not prove that a sentence is semantically right.
+- Thirty cases catch regressions; they are too few to estimate rates precisely.
 - A question has to name an object. There is no semantic search over the corpus yet.
 - The model is small. How often real questions fall back to the deterministic answer has not been measured.
 - Upstream quality bounds everything. When a value is missing from the OCR text, no answer can recover it.
