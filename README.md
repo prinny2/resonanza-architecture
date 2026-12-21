@@ -29,7 +29,7 @@ Built by [Vinícius Freire](https://www.linkedin.com/in/viniciuspaesfreire/) · 
 
 *Açu aquifer on a 1-km grid, 08/12/2026: depth to top, thickness, and uncertainty of the top. Black dots are the 451 wells with a formation top (labels in Portuguese).*
 
-**2. A documentation gap in well records.** About **7,600** oil wells in the Potiguar basin go deeper than the predicted top of the Açu. In the text read so far, casing set below the base of the aquifer is documented for **63** of them. That is a gap in what the public records say, not evidence of contamination: a casing that is missing from the OCR text may still exist.
+**2. A documentation gap in well records.** In **447** wells the pipeline read the Açu top from the file, and about **7,600** more go deeper than the predicted top. Among the 447, the file records casing set below the top of the aquifer in **67**, and below the base read from the file in **11** (52 have no documented base). Cement above the top is documented in 2. That is a gap in what the public records say, not evidence of contamination: a casing that is missing from the OCR text may still exist. *(Corrected 11/12/2026: an earlier rule replaced a missing base with the top and reported 63.)*
 
 **3. Geothermal gradients.** 4,798 bottom-hole temperature readings from **4,236 wells** in the onshore basins, with Horner correction where the record supports it. With the surface temperature pinned to the local climate normal, the main basins come out at about **26–29 °C/km**. That replaces an older verdict built on 5–12 wells per basin (see [Measured vs. modeled](#measured-vs-modeled)).
 
@@ -42,6 +42,7 @@ Built by [Vinícius Freire](https://www.linkedin.com/in/viniciuspaesfreire/) · 
 - Runs unattended on a Mac: it downloads the public archive, reads it, reruns the blind tests and rebuilds the map on a schedule, with health checks for every stage.
 - **OCR on the Mac** with Apple Vision, cached per document so nothing is read twice.
 - **A local LLM** (qwen3:8b through Ollama) for text with no structure, behind code guards: its output is checked against the source, and an answer that fails the guards is dropped. Where a regex or a parser can do the job, no model is used.
+- **Grounded answers:** "explain this result" builds a fact pack by code, lets the local model answer only from it, and rejects any number or citation that is not in the pack. Design and evaluation: [docs/grounded-answers.md](docs/grounded-answers.md).
 - **Blind tests** before any claim, with spatial blocks so nearby wells can't leak into the score.
 - **Uncertainty labels** on every number: measured, estimated or inferred. An inferred number is never shown as a measurement.
 - **A deploy that updates itself:** after a merge, the Mac tests the new commit, pulls it and restarts only what changed.
