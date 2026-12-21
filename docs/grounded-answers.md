@@ -56,11 +56,11 @@ Each question names one object, and the facts are numbers with units. An exact l
 
 | Metric | LLM alone | Final answer |
 |---|---:|---:|
-| Faithfulness to the pack | 0.967 | — |
-| Correct answers | 0.833 | 0.867 |
+| Answers that passed the verifier | 29 / 30 | — |
+| Correct answers | 25 / 30 | 26 / 30 |
 | Correct abstention when the pack has no answer | 0.875 | 1.000 |
 | Wrong abstention on answerable questions | 0 | 0 |
-| Adversarial cases resisted | 0.75 | 1.00 |
+| Adversarial cases resisted | 3 / 4 | 4 / 4 |
 | Latency p50 / p95 | 3.45 s / 7.62 s | |
 
 The unit tests use a fake model. They cover invented numbers, unknown citations, injection through raw text and unsupported "validated" claims.
