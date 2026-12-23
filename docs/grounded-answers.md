@@ -8,7 +8,7 @@ This page documents the design. The code is private.
 
 ```mermaid
 flowchart LR
-    D[Scanned well reports<br/>~52k PDFs] --> O[OCR<br/>Apple Vision, cached per page]
+    D[Well reports<br/>~52k PDFs, ~20k scanned] --> O[OCR<br/>Apple Vision, cached per page]
     O --> E[Extraction<br/>regex and parsers first,<br/>LLM behind guards]
     E --> B[(Structured records<br/>file + page + excerpt)]
     B --> P[Fact pack<br/>built by code, one ID per item]

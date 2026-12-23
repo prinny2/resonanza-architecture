@@ -10,7 +10,7 @@ Built by [Vinícius Freire](https://www.linkedin.com/in/viniciuspaesfreire/) · 
 
 | Source | Count |
 |---|---:|
-| Documents from the oil regulator's (ANP) public well folders, read by OCR | 52,564 (from 17,695 wells) |
+| Documents from the oil regulator's (ANP) public well folders, processed (about 19,900 are scans, read by OCR) | 52,564 (from 17,695 wells) |
 | Well-log files (LAS, DLIS, LIS) | 20,521 |
 | Water wells from the national groundwater registry (SIAGAS) | 156,075 |
 | … of which with salinity (electrical conductivity and dissolved solids) | 138,990 |
@@ -140,4 +140,4 @@ Machine (Orquestra): Python, NumPy, scikit-learn (Gaussian processes, gradient b
 
 ---
 
-**Em português:** a ResonAnza é uma plataforma de IA em geociência que transforma décadas de registros públicos da exploração de petróleo em mapas de água subterrânea perto dos campos de petróleo em terra; o Orquestra é a máquina que lê esses registros. Até 08/12/2026: 52.564 documentos das pastas de poço da ANP lidos por OCR (17.695 poços), 20.521 arquivos de perfil e 156.075 poços do SIAGAS (138.990 com salinidade), em 24 bacias terrestres. Primeiro resultado: o mapa do aquífero Açu na Bacia Potiguar, a partir dos topos de 451 poços, com erro mediano de 24 m no topo em teste cego e intervalos calibrados. A Deep (salinidade lida nos perfis de petróleo) ainda não vence a profundidade sozinha e segue como pesquisa. Cada número indica se foi medido, estimado ou inferido. Fase de estudo, sem cliente pagante. O código é privado; este repositório explica a arquitetura.
+**Em português:** a ResonAnza é uma plataforma de IA em geociência que transforma décadas de registros públicos da exploração de petróleo em mapas de água subterrânea perto dos campos de petróleo em terra; o Orquestra é a máquina que lê esses registros. Até 08/12/2026: 52.564 documentos das pastas de poço da ANP processados, cerca de 19.900 deles escaneados e lidos por OCR (17.695 poços), 20.521 arquivos de perfil e 156.075 poços do SIAGAS (138.990 com salinidade), em 24 bacias terrestres. Primeiro resultado: o mapa do aquífero Açu na Bacia Potiguar, a partir dos topos de 451 poços, com erro mediano de 24 m no topo em teste cego e intervalos calibrados. A Deep (salinidade lida nos perfis de petróleo) ainda não vence a profundidade sozinha e segue como pesquisa. Cada número indica se foi medido, estimado ou inferido. Fase de estudo, sem cliente pagante. O código é privado; este repositório explica a arquitetura.
