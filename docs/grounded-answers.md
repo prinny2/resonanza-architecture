@@ -57,7 +57,7 @@ Each question names one object, and the facts are numbers with units. An exact l
 | Metric | LLM alone | Final answer |
 |---|---:|---:|
 | Answers that passed the verifier | 29 / 30 | — |
-| Correct answers | 25 / 30 | 26 / 30 |
+| Correct, among the 24 cases with something to check | — | 20 / 24 |
 | Correct abstention when the pack has no answer | 0.875 | 1.000 |
 | Wrong abstention on answerable questions | 0 | 0 |
 | Adversarial cases resisted | 3 / 4 | 4 / 4 |
